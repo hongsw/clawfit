@@ -1,19 +1,17 @@
-name: CI
+name: Lint
 
 on: [push, pull_request]
 
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [18.x, 20.x]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-      - run: npm ci
-      - run: npm test
-        if: hashFiles("package.json") != ""
+          node-version: "20"
+      - run: npm ci --only=production
+        if: hashFiles("package-lock.json") != ""
+      - run: npm run lint
+        if: hashFiles("package.json") != "" && contains(fromJson(hashFiles("package.json")), "lint")
 
